@@ -1,0 +1,285 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>stream pixel probe</title>
+  <style>
+    html, body, canvas { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body { background: #05070a; }
+    canvas { display: block; image-rendering: pixelated; }
+    video { display: none; }
+  </style>
+</head>
+<body>
+<canvas id="fixture"></canvas>
+<script>
+(() => {
+  const FIXTURE = { width: 512, height: 320 };
+  const MARKER = { x: 8, y: 8, width: 64, height: 16, cell: 8 };
+  const canvas = document.getElementById('fixture');
+  const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+  const state = {
+    marker: 0,
+    markerSequence: 0,
+    callbackCount: 0,
+    markerHistory: [],
+    latest: null,
+    stream: null,
+    track: null,
+    video: null,
+    readbackCanvas: null,
+    readbackContext: null,
+    stopped: false,
+  };
+
+  function fixturePixel(x, y) {
+    let r = (x * 251 + y * 17 + 23) % 256;
+    let g = (x * 13 + y * 241 + 47) % 256;
+    let b = (x * 67 + y * 29 + 71) % 256;
+    if (x < Math.floor(FIXTURE.width / 2) && y < Math.floor(FIXTURE.height * 0.42)) {
+      const shade = (x * 3 + y * 5) % 34;
+      r = shade; g = (shade + 3) % 37; b = (shade + 7) % 41;
+    }
+    if (x % 17 === 0 || y % 19 === 0) { r = 239; g = 243; b = 247; }
+    const patchW = 40;
+    const patchH = 56;
+    const patchY = 218;
+    if (y >= patchY && y < patchY + patchH) {
+      if (x >= 32 && x < 32 + patchW) { r = 255; g = 0; b = 0; }
+      if (x >= 92 && x < 92 + patchW) { r = 0; g = 255; b = 0; }
+      if (x >= 152 && x < 152 + patchW) { r = 0; g = 0; b = 255; }
+      if (x >= 212 && x < 212 + patchW) { r = 17; g = 91; b = 203; }
+    }
+    return [r, g, b, 255];
+  }
+
+  function drawMarker(marker) {
+    context.fillStyle = '#000000';
+    context.fillRect(MARKER.x, MARKER.y, MARKER.width, MARKER.height);
+    for (let bit = 0; bit < 8; bit += 1) {
+      context.fillStyle = (marker & (1 << bit)) ? '#ffffff' : '#000000';
+      context.fillRect(MARKER.x + bit * MARKER.cell, MARKER.y, MARKER.cell, MARKER.height);
+    }
+  }
+
+  function drawFixture() {
+    // Keep the fixture's physical pixels deterministic.  The window is placed
+    // in DIP coordinates, so deriving the backing size from innerWidth can
+    // produce 513/514 pixels at 125% scaling and shift every native comparison.
+    const width = FIXTURE.width;
+    const height = FIXTURE.height;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.width = `${width / dpr}px`;
+    canvas.style.height = `${height / dpr}px`;
+    context.fillStyle = '#05070a';
+    context.fillRect(0, 0, width, height);
+    const image = context.createImageData(FIXTURE.width, FIXTURE.height);
+    for (let y = 0; y < FIXTURE.height; y += 1) {
+      for (let x = 0; x < FIXTURE.width; x += 1) {
+        const i = (y * FIXTURE.width + x) * 4;
+        const pixel = fixturePixel(x, y);
+        image.data[i] = pixel[0];
+        image.data[i + 1] = pixel[1];
+        image.data[i + 2] = pixel[2];
+        image.data[i + 3] = pixel[3];
+      }
+    }
+    context.putImageData(image, 0, 0);
+    drawMarker(state.marker);
+    state.markerHistory = [{ sequence: 0, marker: state.marker }];
+    document.body.dataset.fixtureWidth = String(width);
+    document.body.dataset.fixtureHeight = String(height);
+    document.body.dataset.ready = 'true';
+  }
+
+  function decodeMarker(values, width, height) {
+    if (!values || width < MARKER.width || height < MARKER.height) return null;
+    let marker = 0;
+    const y = Math.floor(MARKER.height / 2);
+    for (let bit = 0; bit < 8; bit += 1) {
+      const x = bit * MARKER.cell + Math.floor(MARKER.cell / 2);
+      const i = (y * width + x) * 4;
+      const luminance = values[i] * 0.2126 + values[i + 1] * 0.7152 + values[i + 2] * 0.0722;
+      if (luminance >= 128) marker |= 1 << bit;
+    }
+    return marker;
+  }
+
+  function readImageData(x, y, width, height) {
+    let image;
+    try {
+      image = state.readbackContext.getImageData(x, y, width, height, { colorSpace: 'srgb' });
+    } catch {
+      image = state.readbackContext.getImageData(x, y, width, height);
+    }
+    return {
+      values: Array.from(image.data),
+      width,
+      height,
+      colorSpace: image.colorSpace || 'unknown',
+      pixelFormat: 'RGBA8',
+      alphaMode: 'unpremultiplied ImageData',
+      rowStride: width * 4,
+      rowLayout: 'top-to-bottom tightly packed rows',
+    };
+  }
+
+  function readVideoRegions(regions) {
+    state.readbackContext.drawImage(state.video, 0, 0, state.video.videoWidth, state.video.videoHeight);
+    return regions.map(region => readImageData(region.x, region.y, region.width, region.height));
+  }
+
+  function videoFrameEvidence() {
+    if (typeof VideoFrame !== 'function') return { available: false, reason: 'VideoFrame constructor unavailable' };
+    try {
+      const frame = new VideoFrame(state.video);
+      const colorSpace = frame.colorSpace ? {
+        primaries: frame.colorSpace.primaries || null,
+        transfer: frame.colorSpace.transfer || null,
+        matrix: frame.colorSpace.matrix || null,
+        fullRange: frame.colorSpace.fullRange ?? null,
+      } : null;
+      const result = {
+        available: true,
+        format: frame.format || null,
+        codedWidth: frame.codedWidth,
+        codedHeight: frame.codedHeight,
+        displayWidth: frame.displayWidth,
+        displayHeight: frame.displayHeight,
+        timestamp: Number.isFinite(frame.timestamp) ? frame.timestamp : null,
+        colorSpace,
+      };
+      frame.close();
+      return result;
+    } catch (error) {
+      return { available: false, error: error.message };
+    }
+  }
+
+  async function waitForVideo() {
+    const deadline = performance.now() + 5000;
+    while (performance.now() < deadline) {
+      if (state.video.readyState >= 2 && state.video.videoWidth > 0 && state.video.videoHeight > 0) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw new Error('video did not reach a readable frame');
+  }
+
+  async function start(config) {
+    const supportedConstraints = navigator.mediaDevices.getSupportedConstraints();
+    const stream = await navigator.mediaDevices.getDisplayMedia({ audio: false, video: { cursor: 'never' } });
+    const track = stream.getVideoTracks()[0];
+    if (!track) throw new Error('getDisplayMedia returned no video track');
+    state.stream = stream;
+    state.track = track;
+    state.video = document.createElement('video');
+    state.video.muted = true;
+    state.video.playsInline = true;
+    state.video.srcObject = stream;
+    document.body.appendChild(state.video);
+    const beforeSettings = track.getSettings ? track.getSettings() : {};
+    let capabilities = null;
+    try { capabilities = track.getCapabilities ? track.getCapabilities() : null; } catch (error) { capabilities = { error: error.message }; }
+    const applyConstraints = { requested: { cursor: 'never' }, supported: Boolean(supportedConstraints.cursor), ok: false, error: null };
+    try {
+      if (!track.applyConstraints) throw new Error('track.applyConstraints unavailable');
+      await track.applyConstraints({ cursor: 'never' });
+      applyConstraints.ok = true;
+    } catch (error) {
+      applyConstraints.error = error.message;
+    }
+    const afterSettings = track.getSettings ? track.getSettings() : {};
+    await state.video.play();
+    await waitForVideo();
+    state.readbackCanvas = document.createElement('canvas');
+    state.readbackCanvas.width = state.video.videoWidth;
+    state.readbackCanvas.height = state.video.videoHeight;
+    state.readbackContext = state.readbackCanvas.getContext('2d', { alpha: false, colorSpace: 'srgb', willReadFrequently: true });
+    if (!state.readbackContext) throw new Error('Canvas 2D readback context unavailable');
+    track.addEventListener('ended', () => { state.stopped = true; }, { once: true });
+    const schedule = () => {
+      if (state.stopped) return;
+      state.video.requestVideoFrameCallback((now, metadata) => {
+        if (state.stopped) return;
+        const marker = state.marker;
+        let sample;
+        let markerSample;
+        let featureSamples;
+        try {
+          const reads = readVideoRegions([config.region, config.markerRegion, ...config.features.map(feature => feature.region)]);
+          sample = reads[0];
+          markerSample = reads[1];
+          featureSamples = config.features.map((feature, index) => ({ ...feature, sample: reads[index + 2] }));
+        } catch (error) {
+          state.latest = { error: error.message, callbackCount: state.callbackCount, readyState: state.track.readyState };
+          return;
+        }
+        state.callbackCount += 1;
+        state.latest = {
+          callbackCount: state.callbackCount,
+          metadata: {
+            presentedFrames: Number.isFinite(metadata.presentedFrames) ? metadata.presentedFrames : null,
+            mediaTime: Number.isFinite(metadata.mediaTime) ? metadata.mediaTime : null,
+            expectedDisplayTime: Number.isFinite(metadata.expectedDisplayTime) ? metadata.expectedDisplayTime : null,
+            callbackTime: now,
+          },
+          marker,
+          markerSequence: state.markerSequence,
+          generatedMarkers: state.markerHistory.slice(-32),
+          markerDecoded: decodeMarker(markerSample.values, markerSample.width, markerSample.height),
+          sample,
+          markerSample,
+          features: featureSamples,
+          videoFrame: videoFrameEvidence(),
+          readyState: state.track.readyState,
+        };
+        state.marker = (state.marker + 1) & 255;
+        state.markerSequence += 1;
+        drawMarker(state.marker);
+        state.markerHistory.push({ sequence: state.markerSequence, marker: state.marker });
+        if (state.markerHistory.length > 64) state.markerHistory.shift();
+        schedule();
+      });
+    };
+    schedule();
+    return {
+      supportedConstraints,
+      capabilities,
+      beforeSettings,
+      applyConstraints,
+      afterSettings,
+      trackSettings: track.getSettings ? track.getSettings() : {},
+      trackReadyState: track.readyState,
+      video: { width: state.video.videoWidth, height: state.video.videoHeight },
+      canvas: { width: state.readbackCanvas.width, height: state.readbackCanvas.height },
+      readback: {
+        pixelFormat: 'RGBA8',
+        colorSpace: state.readbackContext.colorSpace || 'unknown',
+        alphaMode: 'unpremultiplied ImageData',
+        rowLayout: 'top-to-bottom tightly packed rows',
+        fullFrameRowStride: state.readbackCanvas.width * 4,
+      },
+      fixture: { width: canvas.width, height: canvas.height, dpr: window.devicePixelRatio || 1 },
+      colorSpace: context.colorSpace || 'unknown',
+      secureContext: window.isSecureContext,
+    };
+  }
+
+  window.__pixelProbe = {
+    start,
+    latest: () => state.latest,
+    status: () => ({ callbackCount: state.callbackCount, readyState: state.track ? state.track.readyState : 'none', stopped: state.stopped }),
+    stop: () => {
+      state.stopped = true;
+      if (state.stream) state.stream.getTracks().forEach(track => track.stop());
+      if (state.video) state.video.srcObject = null;
+    },
+  };
+  drawFixture();
+  window.addEventListener('resize', drawFixture, { passive: true });
+})();
+</script>
+</body>
+</html>

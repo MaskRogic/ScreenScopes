@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "width": 1024,
+  "height": 576,
+  "alpha": "opaque",
+  "generatedAt": "2026-10-27T05:51:11.477Z",
+  "fixtures": [
+    {
+      "file": "01-flat-red.png",
+      "purpose": "纯红：直方图单桶、vectorscope 红轴"
+    },
+    {
+      "file": "02-flat-blue.png",
+      "purpose": "纯蓝：直方图单桶、vectorscope 蓝轴"
+    },
+    {
+      "file": "03-neutral-gray.png",
+      "purpose": "中性灰阶：亮度桶和 vectorscope 中心"
+    },
+    {
+      "file": "04-luma-ramp.png",
+      "purpose": "水平亮度渐变：波形高度与亮度定义"
+    },
+    {
+      "file": "05-rgb-bars.png",
+      "purpose": "八色垂直色条：RGB 直方图和色相轴"
+    },
+    {
+      "file": "06-hue-saturation.png",
+      "purpose": "色相/饱和度网格：vectorscope 角度和半径"
+    },
+    {
+      "file": "07-waveform-position.png",
+      "purpose": "横向位置：左中右亮度条和细线位置"
+    },
+    {
+      "file": "08-complex-fixture.png",
+      "purpose": "综合：渐变、RGB 色块、灰阶、细线和高饱和色"
+    }
+  ]
+}

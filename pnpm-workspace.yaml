@@ -1,0 +1,7 @@
+storeDir: .pnpm-store
+
+allowBuilds:
+  electron: true
+
+overrides:
+  undici: 7.30.1

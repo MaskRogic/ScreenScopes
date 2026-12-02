@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+html, body { width: 30px; height: 30px; margin: 0; overflow: hidden; }
+body { background: transparent; color: #edf1f3; font: 500 12px "Segoe UI", sans-serif; }
+#mini-bar { position: relative; left: 1px; top: 1px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: #1c252b; box-shadow: inset 0 0 0 1px #52616a; }
+#mini-status { position: absolute; right: 1px; top: 1px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 2px; border: 1px solid #1c252b; border-radius: 9px; background: #77858b; color: #101519; font: 700 10px/1 "Segoe UI", sans-serif; pointer-events: none; }
+#mini-status[data-state="error"] { background: #ef8f79; }
+#mini-status[data-state="static"] { background: #9aaab0; }
+#mini-status[data-state="paused"] { background: #91aaa5; }
+#mini-status[data-state="ready"] { background: #71c6ac; }
+#mini-status[hidden] { display: none; }
+button { display: grid; place-items: center; width: 28px; height: 28px; padding: 3px; border: 0; border-radius: 4px; background: transparent; color: #d1e0e5; cursor: grab; user-select: none; }
+button:active { cursor: grabbing; }
+button:hover, button:focus-visible { outline: 2px solid #73c6bf; outline-offset: 1px; background: #202b31; color: #fff; }
+#scope-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }

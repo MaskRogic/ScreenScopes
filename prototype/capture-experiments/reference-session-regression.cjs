@@ -1,0 +1,38 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { analyze } = require('../analyze.js');
+const { createStore, validReference } = require('../reference-session.cjs');
+const { compareAnalyses, comparisonData } = require('../reference-comparison.cjs');
+
+const bytes = new Uint8Array([0, 0, 255, 255, 255, 0, 0, 255]);
+const analysis = analyze({ width: 2, height: 1, sampleWidth: 2, segments: [{ x: 0, y: 0, width: 2, height: 1 }], bytes });
+const store = createStore();
+assert.equal(validReference({ id: 'r1', name: 'one.png', analysis }), true);
+store.add({ id: 'r1', name: 'one.png', analysis, analysisCount: 1 });
+store.add({ id: 'r2', name: 'two.png', analysis, analysisCount: 1 });
+assert.equal(store.size, 2);
+assert.equal(store.selected().id, 'r1');
+store.select('r2');
+assert.equal(store.selected().id, 'r2');
+store.replace('r2', { id: 'r2', name: 'replacement.png', analysis, analysisCount: 1 });
+assert.equal(store.selected().name, 'replacement.png');
+assert.equal(store.selected().analysisCount, 1);
+assert.throws(() => store.add({ id: 'r2', name: 'duplicate.png', analysis }), /已存在/);
+assert.throws(() => store.replace('missing', { id: 'missing', name: 'missing.png', analysis }), /找不到/);
+assert.equal(store.remove('r2'), true);
+assert.equal(store.selected().id, 'r1');
+assert.equal(store.remove('r2'), false);
+assert.throws(() => store.add({ id: 'bad', name: 'bad.png', analysis: { width: 1 } }), /无效/);
+assert.equal(comparisonData(analysis, null, 'A'), analysis);
+assert.equal(comparisonData(analysis, null, 'B'), null);
+assert.equal(compareAnalyses(analysis, analysis).passed, true);
+const changedSample = new Uint8ClampedArray(analysis.sample);
+changedSample[0] = (changedSample[0] + 1) % 256;
+assert.equal(compareAnalyses({ ...analysis, sample: changedSample }, analysis).passed, false);
+const empty = createStore();
+assert.equal(empty.remove('missing'), false);
+assert.deepEqual(empty.importGroup({ schemaVersion: 1, references: [], selectedId: null, originalPixelsPersisted: false }), []);
+assert.throws(() => empty.importGroup({ schemaVersion: 1, references: [], originalPixelsPersisted: true }), /像素策略/);
+assert.throws(() => empty.importGroup({ schemaVersion: 1, originalPixelsPersisted: false, references: [{ id: 'raw', name: 'raw.png', bytes: [1], analysis }] }), /无效/);
+console.log(JSON.stringify({ status: 'ok', references: store.list(), analysisCountStable: true, pixelsPersisted: false }));

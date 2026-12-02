@@ -1,0 +1,52 @@
+name: Windows source and distribution checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Prepare Electron
+        run: pnpm setup:electron
+      - name: Build native worker
+        run: pnpm build:worker
+      - name: Compile and self-check the diagnostic helper (no desktop capture)
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File prototype/capture-experiments/build-native.ps1 -Mode self-check
+      - name: Check mini-window recovery and localized status (no desktop required)
+        run: |
+          pnpm display-window-relocation:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm i18n:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check statistics and reference fixtures
+        run: |
+          pnpm vector-sample:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm chart-readability:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm reference-fixtures:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check portable layout
+        run: pnpm portable-check:check
+      - name: Check staging and corresponding source
+        run: pnpm portable-stage:check
+      - name: Check public source boundary
+        run: pnpm public-export:check
+      - name: Check release archive
+        run: pnpm portable-release:check

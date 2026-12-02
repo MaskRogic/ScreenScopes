@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>hold pixel fixture</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #05070a; }
+    canvas { position: absolute; display: block; background: #05070a; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+<canvas id="fixture"></canvas>
+<script>
+(() => {
+  const query = new URLSearchParams(window.location.search);
+  const parsedWidth = Number(query.get('width'));
+  const parsedHeight = Number(query.get('height'));
+  const parsedInset = Number(query.get('inset'));
+  const pattern = query.get('pattern') || 'complex';
+  const FIXTURE = {
+    width: Number.isInteger(parsedWidth) && parsedWidth > 0 ? parsedWidth : 512,
+    height: Number.isInteger(parsedHeight) && parsedHeight > 0 ? parsedHeight : 320,
+  };
+  const CANVAS_INSET_CSS_PX = Number.isFinite(parsedInset) && parsedInset >= 0 ? parsedInset : 4;
+  const MARKER = { x: 8, y: 8, width: 64, height: 16, cell: 8 };
+  const canvas = document.getElementById('fixture');
+  const context = canvas.getContext('2d', { alpha: false, colorSpace: 'srgb' });
+  let marker = 0;
+
+  function fixturePixel(x, y) {
+    if (pattern === 'flat-gray') return [128, 128, 128, 255];
+    if (pattern === 'flat-red') return [255, 0, 0, 255];
+    if (pattern === 'flat-green') return [0, 255, 0, 255];
+    if (pattern === 'flat-blue') return [0, 0, 255, 255];
+    let r = (x * 251 + y * 17 + 23) % 256;
+    let g = (x * 13 + y * 241 + 47) % 256;
+    let b = (x * 67 + y * 29 + 71) % 256;
+    if (pattern === 'gradient') return [r, g, b, 255];
+    if (x < 256 && y < 134) {
+      const shade = (x * 3 + y * 5) % 34;
+      r = shade;
+      g = (shade + 3) % 37;
+      b = (shade + 7) % 41;
+    }
+    if (x % 17 === 0 || y % 19 === 0) {
+      r = 239;
+      g = 243;
+      b = 247;
+    }
+    if (y >= 218 && y < 274) {
+      if (x >= 32 && x < 72) { r = 255; g = 0; b = 0; }
+      if (x >= 92 && x < 132) { r = 0; g = 255; b = 0; }
+      if (x >= 152 && x < 192) { r = 0; g = 0; b = 255; }
+      if (x >= 212 && x < 252) { r = 17; g = 91; b = 203; }
+    }
+    return [r, g, b, 255];
+  }
+
+  function drawMarker() {
+    context.fillStyle = '#000000';
+    context.fillRect(MARKER.x, MARKER.y, MARKER.width, MARKER.height);
+    for (let bit = 0; bit < 8; bit += 1) {
+      context.fillStyle = (marker & (1 << bit)) ? '#ffffff' : '#000000';
+      context.fillRect(MARKER.x + bit * MARKER.cell, MARKER.y, MARKER.cell, MARKER.height);
+    }
+  }
+
+  function drawFixture() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = FIXTURE.width;
+    canvas.height = FIXTURE.height;
+    canvas.style.left = `${CANVAS_INSET_CSS_PX}px`;
+    canvas.style.top = `${CANVAS_INSET_CSS_PX}px`;
+    canvas.style.width = `${FIXTURE.width / dpr}px`;
+    canvas.style.height = `${FIXTURE.height / dpr}px`;
+    // Prime an opaque backing before the first upload so the initial damage
+    // rect cannot expose a transparent/native-window edge.
+    context.fillStyle = '#05070a';
+    context.fillRect(0, 0, FIXTURE.width, FIXTURE.height);
+    const image = context.createImageData(FIXTURE.width, FIXTURE.height);
+    for (let y = 0; y < FIXTURE.height; y += 1) {
+      for (let x = 0; x < FIXTURE.width; x += 1) {
+        const offset = (y * FIXTURE.width + x) * 4;
+        const pixel = fixturePixel(x, y);
+        image.data[offset] = pixel[0];
+        image.data[offset + 1] = pixel[1];
+        image.data[offset + 2] = pixel[2];
+        image.data[offset + 3] = pixel[3];
+      }
+    }
+    context.putImageData(image, 0, 0);
+    drawMarker();
+    document.body.dataset.fixtureWidth = String(canvas.width);
+    document.body.dataset.fixtureHeight = String(canvas.height);
+    document.body.dataset.devicePixelRatio = String(dpr);
+    document.body.dataset.ready = 'true';
+  }
+
+  drawFixture();
+  window.addEventListener('resize', drawFixture, { passive: true });
+  window.setInterval(() => {
+    marker = (marker + 1) & 255;
+    drawMarker();
+  }, 500);
+})();
+</script>
+</body>
+</html>
