@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { WINDOWS_POWERSHELL_ARCHIVE_IMPORT } = require('./powershell-archive.cjs');
 
 const ROOT_FILES = Object.freeze([
   'LICENSE', 'BUILDING.md', 'README.md', 'THIRD_PARTY_NOTICES.md',
@@ -14,7 +15,7 @@ const ROOT_FILES = Object.freeze([
 const OPTIONAL_ROOT_FILES = Object.freeze(['CONTRIBUTING.md', 'SECURITY.md']);
 const REQUIRED_SOURCE_FILES = Object.freeze([
   'prototype/source-archive.cjs', 'prototype/public-export.cjs', 'prototype/portable-stage.cjs',
-  'prototype/portable-release.cjs', 'prototype/portable-check.cjs',
+  'prototype/portable-release.cjs', 'prototype/portable-check.cjs', 'prototype/powershell-archive.cjs',
   'prototype/capture-experiments/native-dxgi-worker.cpp',
   'prototype/capture-experiments/build-resident-worker.ps1',
 ]);
@@ -77,6 +78,7 @@ function createSourceArchive(sourceRoot, archivePath) {
     fs.writeFileSync(path.join(temporary, 'SOURCE-CONTENTS.json'), `${JSON.stringify({ schemaVersion: 1, files: hashes }, null, 2)}\n`);
     const script = [
       '$ErrorActionPreference = "Stop"',
+      WINDOWS_POWERSHELL_ARCHIVE_IMPORT,
       `Compress-Archive -Path '${path.join(temporary, '*').replace(/'/g, "''")}' -DestinationPath '${path.resolve(archivePath).replace(/'/g, "''")}'`,
     ].join(';');
     const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { encoding: 'utf8', windowsHide: true });

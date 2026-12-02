@@ -7,11 +7,13 @@ const path = require('node:path');
 const { MANIFEST_NAME, stagePortable } = require('../portable-stage.cjs');
 const { REQUIRED_APP_FILES } = require('../portable-check.cjs');
 const { releasePortable } = require('../portable-release.cjs');
+const { WINDOWS_POWERSHELL_ARCHIVE_IMPORT } = require('../powershell-archive.cjs');
 const installerFixtures = require('./portable-installer-fixtures.cjs');
 const { ROOT_FILES, REQUIRED_SOURCE_FILES, PUBLIC_DOC_FILES, sourceFiles } = require('../source-archive.cjs');
 const { spawnSync } = require('node:child_process');
 
 const repositoryRoot = path.resolve(__dirname, '..', '..');
+const archiveModuleIsolationChild = process.argv.includes('--archive-module-isolation-child');
 function assertLocalMarkdownLinksResolve(markdown, markdownPath, root) {
   for (const [, destination] of markdown.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(destination)) continue;
@@ -19,6 +21,11 @@ function assertLocalMarkdownLinksResolve(markdown, markdownPath, root) {
     if (!target) continue;
     assert.ok(fs.existsSync(path.resolve(root, path.dirname(markdownPath), target)), `${markdownPath} source link resolves: ${destination}`);
   }
+}
+
+if (!archiveModuleIsolationChild) {
+  assertArchiveModuleIsolation();
+  process.exit(0);
 }
 
 for (const relativePath of ['Docs/Portable-README.md', 'Docs/Dependencies.md']) {
@@ -86,7 +93,7 @@ try {
   assert.match(readme, /\[SOURCE\.md\]\(SOURCE\.md\)/, 'portable root README must link to its generated source guide');
   const extractedSource = path.join(source, '.cache', 'extracted-source');
   const expand = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-    `$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath '${path.join(output, 'SOURCE.zip').replace(/'/g, "''")}' -DestinationPath '${extractedSource.replace(/'/g, "''")}'`], { encoding: 'utf8' });
+    `$ErrorActionPreference='Stop'; ${WINDOWS_POWERSHELL_ARCHIVE_IMPORT}; Expand-Archive -LiteralPath '${path.join(output, 'SOURCE.zip').replace(/'/g, "''")}' -DestinationPath '${extractedSource.replace(/'/g, "''")}'`], { encoding: 'utf8' });
   assert.equal(expand.status, 0, expand.stderr || expand.stdout);
   for (const relative of [...ROOT_FILES, ...REQUIRED_SOURCE_FILES]) assert.equal(fs.readFileSync(path.join(extractedSource, relative), 'utf8'), fs.readFileSync(path.join(source, relative), 'utf8'), `matching corresponding source: ${relative}`);
   const sourceContents = JSON.parse(fs.readFileSync(path.join(extractedSource, 'SOURCE-CONTENTS.json'), 'utf8'));
@@ -148,4 +155,58 @@ try {
 
 function countFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).reduce((count, entry) => count + (entry.isDirectory() ? countFiles(path.join(directory, entry.name)) : 1), 0);
+}
+
+function assertArchiveModuleIsolation() {
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-scopes-archive-module-'));
+  const moduleRoot = path.join(temporary, 'modules');
+  const moduleDirectory = path.join(moduleRoot, 'Microsoft.PowerShell.Archive');
+  const modulePath = path.join(moduleDirectory, 'Microsoft.PowerShell.Archive.psd1');
+  const moduleSource = path.join(moduleDirectory, 'Microsoft.PowerShell.Archive.psm1');
+  try {
+    fs.mkdirSync(moduleDirectory, { recursive: true });
+    fs.writeFileSync(moduleSource, [
+      "function Compress-Archive { throw 'SCREENSCOPES_POISONED_ARCHIVE_MODULE' }",
+      "function Expand-Archive { throw 'SCREENSCOPES_POISONED_ARCHIVE_MODULE' }",
+      'Export-ModuleMember -Function Compress-Archive, Expand-Archive',
+      '',
+    ].join('\n'), 'utf8');
+    fs.writeFileSync(modulePath, [
+      '@{',
+      "  RootModule = 'Microsoft.PowerShell.Archive.psm1'",
+      "  ModuleVersion = '99.0.0'",
+      "  GUID = '4d138c26-4ac3-4e25-8def-c6b9a66d6f54'",
+      "  FunctionsToExport = @('Compress-Archive', 'Expand-Archive')",
+      '  CmdletsToExport = @()',
+      '  VariablesToExport = @()',
+      '  AliasesToExport = @()',
+      '}',
+      '',
+    ].join('\n'), 'utf8');
+
+    const environment = {
+      ...process.env,
+      PSModulePath: [moduleRoot, process.env.PSModulePath].filter(Boolean).join(path.delimiter),
+    };
+    for (const invocation of [
+      "Compress-Archive -Path 'unused' -DestinationPath 'unused.zip'",
+      "Expand-Archive -LiteralPath 'unused.zip' -DestinationPath 'unused'",
+    ]) {
+      const probe = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', `$ErrorActionPreference='Stop'; ${invocation}`], {
+        encoding: 'utf8', windowsHide: true, env: environment,
+      });
+      assert.notEqual(probe.status, 0, `${invocation} must be intercepted by the test module`);
+      assert.match(`${probe.stdout}\n${probe.stderr}`, /SCREENSCOPES_POISONED_ARCHIVE_MODULE/, `${invocation} must load the higher-version PSModulePath fixture`);
+    }
+
+    const regression = spawnSync(process.execPath, [__filename, '--archive-module-isolation-child'], {
+      cwd: repositoryRoot, encoding: 'utf8', windowsHide: true, env: environment,
+    });
+    assert.equal(regression.status, 0, `portable-stage Archive call sites must use the bundled Windows PowerShell module:\n${regression.stderr || regression.stdout}`);
+    const report = JSON.parse(regression.stdout);
+    assert.equal(report.status, 'ok', 'portable-stage regression must pass under the poisoned PSModulePath');
+    console.log(JSON.stringify({ ...report, archiveModuleIsolation: 'verified', poisonProbes: 2 }));
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
 }

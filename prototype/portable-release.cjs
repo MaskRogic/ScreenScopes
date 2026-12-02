@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { stagePortable } = require('./portable-stage.cjs');
 const { inspectPortableLayout } = require('./portable-check.cjs');
 const { ROOT_FILES, REQUIRED_SOURCE_FILES } = require('./source-archive.cjs');
+const { WINDOWS_POWERSHELL_ARCHIVE_IMPORT } = require('./powershell-archive.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_STAGE = path.join(ROOT, '.cache', 'portable');
@@ -19,6 +20,7 @@ function zipDirectory(stageRoot, archivePath) {
   if (fs.existsSync(archivePath)) throw new Error('ZIP 输出文件已存在，拒绝覆盖');
   const script = [
     '$ErrorActionPreference = "Stop"',
+    WINDOWS_POWERSHELL_ARCHIVE_IMPORT,
     `$stage = '${stageRoot.replace(/'/g, "''")}'`,
     `$archive = '${archivePath.replace(/'/g, "''")}'`,
     "Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -Force",
@@ -39,7 +41,7 @@ function releasePortable({ sourceRoot = ROOT, stageRoot = DEFAULT_STAGE, archive
   const verifyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-scopes-release-'));
   try {
     const expand = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-      `$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${verifyRoot.replace(/'/g, "''")}' -Force`], { encoding: 'utf8' });
+      `$ErrorActionPreference = 'Stop'; ${WINDOWS_POWERSHELL_ARCHIVE_IMPORT}; Expand-Archive -LiteralPath '${archivePath.replace(/'/g, "''")}' -DestinationPath '${verifyRoot.replace(/'/g, "''")}' -Force`], { encoding: 'utf8' });
     if (expand.status !== 0) throw new Error(`ZIP 校验解压失败: ${expand.stderr || expand.stdout || expand.status}`);
     const archiveReport = inspectPortableLayout(verifyRoot);
     if (!archiveReport.portableReady) throw new Error(`ZIP 解压后便携检查失败: ${archiveReport.diagnostics.join('; ')}`);
@@ -54,7 +56,7 @@ function releasePortable({ sourceRoot = ROOT, stageRoot = DEFAULT_STAGE, archive
     }
     const sourceRoot = path.join(verifyRoot, '.source-verification');
     const expandSource = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-      `$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath '${path.join(verifyRoot, 'SOURCE.zip').replace(/'/g, "''")}' -DestinationPath '${sourceRoot.replace(/'/g, "''")}'`], { encoding: 'utf8', windowsHide: true });
+      `$ErrorActionPreference = 'Stop'; ${WINDOWS_POWERSHELL_ARCHIVE_IMPORT}; Expand-Archive -LiteralPath '${path.join(verifyRoot, 'SOURCE.zip').replace(/'/g, "''")}' -DestinationPath '${sourceRoot.replace(/'/g, "''")}'`], { encoding: 'utf8', windowsHide: true });
     if (expandSource.status !== 0) throw new Error(`Corresponding source ZIP extraction failed: ${expandSource.stderr || expandSource.stdout || expandSource.status}`);
     const sourceContents = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'SOURCE-CONTENTS.json'), 'utf8'));
     if (JSON.stringify(sourceContents.files) !== JSON.stringify(archiveManifest.correspondingSource?.files)) throw new Error('Corresponding source inventory does not match the portable manifest');
