@@ -10,6 +10,7 @@ const { DEFAULT_ZIP, releasePortable } = require('../portable-release.cjs');
 const { inspectPortableLayout, sha256 } = require('../portable-check.cjs');
 const { resolveAppVersion } = require('../version-source.cjs');
 const installerFixtures = require('./portable-installer-fixtures.cjs');
+const { WINDOWS_POWERSHELL_ARCHIVE_IMPORT } = require('../powershell-archive.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 assert.equal(DEFAULT_ZIP, path.join(root, '.cache', 'ScreenScopes-Portable.zip'), 'default release path must use the public portable artifact name');
@@ -31,7 +32,7 @@ try {
 
   fs.mkdirSync(extracted, { recursive: true });
   const expand = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-    `$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath '${archive.replace(/'/g, "''")}' -DestinationPath '${extracted.replace(/'/g, "''")}' -Force`], { encoding: 'utf8' });
+    `$ErrorActionPreference = 'Stop'; ${WINDOWS_POWERSHELL_ARCHIVE_IMPORT}; Expand-Archive -LiteralPath '${archive.replace(/'/g, "''")}' -DestinationPath '${extracted.replace(/'/g, "''")}' -Force`], { encoding: 'utf8' });
   assert.equal(expand.status, 0, expand.stderr || expand.stdout);
   const extractedManifest = JSON.parse(fs.readFileSync(path.join(extracted, 'PORTABLE-MANIFEST.json'), 'utf8'));
   assert.equal(extractedManifest.version, result.version);

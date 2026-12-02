@@ -8,6 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { ROOT_FILES, REQUIRED_SOURCE_FILES, PUBLIC_DOC_FILES, sourceFiles, createSourceArchive } = require('../source-archive.cjs');
 const { exportPublic } = require('../public-export.cjs');
+const { WINDOWS_POWERSHELL_ARCHIVE_IMPORT } = require('../powershell-archive.cjs');
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-scopes-public-export-'));
 const source = path.join(temporary, 'source');
@@ -60,7 +61,7 @@ try {
   const archive = path.join(temporary, 'SOURCE.zip');
   const archived = createSourceArchive(source, archive);
   const expand = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command',
-    `$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath '${archive.replace(/'/g, "''")}' -DestinationPath '${extracted.replace(/'/g, "''")}'`], { encoding: 'utf8', windowsHide: true });
+    `$ErrorActionPreference='Stop'; ${WINDOWS_POWERSHELL_ARCHIVE_IMPORT}; Expand-Archive -LiteralPath '${archive.replace(/'/g, "''")}' -DestinationPath '${extracted.replace(/'/g, "''")}'`], { encoding: 'utf8', windowsHide: true });
   assert.equal(expand.status, 0, expand.stderr || expand.stdout);
   const contents = JSON.parse(fs.readFileSync(path.join(extracted, 'SOURCE-CONTENTS.json'), 'utf8'));
   assert.deepEqual(contents.files, archived.files);
