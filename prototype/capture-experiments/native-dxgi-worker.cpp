@@ -335,6 +335,8 @@ struct Worker { std::vector<Output> outputs; RECT region{}; bool initialized=fal
       if(const char* code=recoveryCode(hr)){initialized=false;outputs.clear();errorCode=code;}
       err=message;return false;
     };
+    // Until every output has a valid desktop frame, wait within this capture's deadline.
+    // Later timeouts can reuse cached frames. Aggregate fresh means at least one output updated.
     const size_t regionWidth=static_cast<size_t>(region.right-region.left);
     out.assign(regionWidth*static_cast<size_t>(region.bottom-region.top)*4,0);fresh=false;
     for(auto&x:outputs)x.fresh=false;
@@ -352,6 +354,8 @@ struct Worker { std::vector<Output> outputs; RECT region{}; bool initialized=fal
        if(!x.hasFrame)allReady=false;
       }else if(FAILED(hr)){return fail(hr,"AcquireNextFrame failed hresult="+hrstr(hr));
       }else{
+       // Every successful acquisition must release the frame, even for pointer-only
+       // updates. Do not mark the cached pixels valid or fresh for those updates.
        const auto releaseFrame=[&](const char*context)->bool{const HRESULT releaseHr=x.dup->ReleaseFrame();if(FAILED(releaseHr)){fail(releaseHr,std::string("ReleaseFrame failed ")+context+" hresult="+hrstr(releaseHr));return false;}return true;};
        if(fi.AccumulatedFrames==0||!res){
         if(!releaseFrame("for pointer-only frame"))return false;
@@ -364,6 +368,7 @@ struct Worker { std::vector<Output> outputs; RECT region{}; bool initialized=fal
         x.ctx->CopyResource(x.staging.Get(),tex.Get());
         x.ctx->Flush();
         D3D11_MAPPED_SUBRESOURCE m{};const HRESULT mapHr=x.ctx->Map(x.staging.Get(),0,D3D11_MAP_READ,0,&m);if(FAILED(mapHr)){if(!releaseFrame("after staging map failure"))return false;return fail(mapHr,"Map staging failed");}
+        // D3D can pad staging rows; copy only the tightly packed BGRA bytes per row.
         const size_t rowBytes=static_cast<size_t>(x.w)*4;const bool badRowPitch=m.pData==nullptr||m.RowPitch<rowBytes;
         if(!badRowPitch)for(UINT y=0;y<x.h;++y)memcpy(x.last.data()+static_cast<size_t>(y)*rowBytes,static_cast<uint8_t*>(m.pData)+static_cast<size_t>(y)*m.RowPitch,rowBytes);
         x.ctx->Unmap(x.staging.Get(),0);

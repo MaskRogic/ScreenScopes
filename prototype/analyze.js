@@ -16,6 +16,7 @@ function analyze(frame){
   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
     const px=(x+.5)*width/sw-.5,py=(y+.5)*height/sh-.5;
     const cx=Math.max(0,Math.min(width-1,Math.round(px))),cy=Math.max(0,Math.min(height-1,Math.round(py)));
+    // A sample centered in a display gap stays transparent; nearby pixels cannot fill it.
     if(!valid[cy*width+cx])continue;
     const x0=Math.floor(px),y0=Math.floor(py),fx=px-x0,fy=py-y0;
     let weight=0,r=0,g=0,b=0,a=0;
@@ -24,6 +25,7 @@ function analyze(frame){
       if(!valid[p])continue;
       const w=(dx?fx:1-fx)*(dy?fy:1-fy);weight+=w;r+=(rgba?rgba[source]:bgra[source+2])*w;g+=(rgba?rgba[source+1]:bgra[source+1])*w;b+=(rgba?rgba[source+2]:bgra[source])*w;a+=bgra[source+3]*w;
     }
+    // Normalize by the weights of valid neighbors only, so gaps cannot darken the edge.
     const i=(y*sw+x)*4;if(weight){sample[i]=r/weight;sample[i+1]=g/weight;sample[i+2]=b/weight;sample[i+3]=a/weight;}
   }
   return{width,height,count,invalid:width*height-count,rgba,sample,sw,sh,hist,analysisMs:performance.now()-started};

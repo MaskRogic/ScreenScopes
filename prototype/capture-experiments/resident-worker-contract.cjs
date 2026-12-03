@@ -90,6 +90,9 @@ function failTransport(transport, onProtocolFailure, message) {
   return false;
 }
 
+// Stdout carries newline-delimited JSON headers. A validated binary header is
+// followed by exactly byteLength raw bytes before the next header. Stream chunks
+// can split either part or contain several parts, so keep parse state across reads.
 function consumeTransport(transport, chunk, { pending, deliver, onProtocolFailure }) {
   if (transport.closed) return false;
   const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
