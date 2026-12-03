@@ -147,6 +147,16 @@ body:not([data-view="histogram"]):not([data-view="vectorscope"]):not([data-view=
 @media (max-width:760px){.topbar{gap:5px;padding-left:7px;padding-right:7px}.brand h1,.brand-mark{display:none}.source-button{padding-left:6px;padding-right:6px}.primary-actions{gap:3px}.primary-actions>button{padding-left:6px;padding-right:6px}.window-actions{margin-left:0}.menu-panel{right:6px}}
 @media (max-width:680px){.source-button:nth-child(2){display:inline-block}.workspace{grid-template-columns:minmax(0,1fr) 242px;overflow:hidden}.sidebar{display:flex}.scope-dock{grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}.scope-dock>.scope-tile[data-scope="histogram"]{grid-column:1/-1}.scope-dock>.scope-tile[data-scope="vectorscope"],.scope-dock>.scope-tile[data-scope="waveform"]{min-height:0}.scope-dock>.scope-tile[data-scope="vectorscope"] canvas,.scope-dock>.scope-tile[data-scope="waveform"] canvas{height:auto;max-height:100%;flex:none}.reference-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:500px){.source-switch{display:flex}.primary-actions .icon-toggle{display:inline-grid}.workspace{grid-template-columns:minmax(0,1fr) 210px}.sidebar{min-width:0}.statusbar{gap:5px;padding:0 6px}.statusbar .status-value{font-size:10px}.status-warning{max-width:84px}.scope-dock{grid-template-rows:minmax(120px,140px) minmax(0,1fr)}.scope-dock>.scope-tile[data-scope="vectorscope"],.scope-dock>.scope-tile[data-scope="waveform"]{min-height:130px}.primary-actions{gap:2px}.primary-actions #select,.primary-actions #pause{padding:5px 5px}}
+/* Preserve the full selection label and window controls at the minimum main-window width. */
+@media (max-width:680px){
+#main-toolbar{gap:4px}
+#main-toolbar .brand{display:none}
+#main-toolbar>.toolbar-spacer{min-width:0}
+#main-toolbar .source-button{padding-inline:4px}
+#main-toolbar .primary-actions{gap:2px}
+#main-toolbar .primary-actions #select,#main-toolbar .primary-actions #pause{padding-inline:5px}
+#main-toolbar #run-status{flex:0 1 auto;min-width:0;padding-inline:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 body[data-view="histogram"] #status-bar,body[data-view="vectorscope"] #status-bar,body[data-view="waveform"] #status-bar{display:none}
 #shortcut-settings{gap:5px 8px;margin:5px 0}.shortcut-grid label{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:4px}.shortcut-grid label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shortcut-grid input{width:70px;min-width:48px;max-width:50%;padding:3px}
 .scope-tile .section-head select{font-size:13px}

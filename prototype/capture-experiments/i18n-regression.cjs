@@ -11,6 +11,8 @@ assert.equal(resolveLocale('en-US'), 'en-US');
 assert.equal(resolveLocale('ja-JP'), 'en-US');
 assert.equal(createI18n('en-US').t('action.select'), 'Select screen area');
 assert.equal(createI18n('zh-CN').t('action.select'), '框选屏幕区域');
+assert.equal(createI18n('en-US').t('action.selectShort'), 'Select region');
+assert.equal(createI18n('zh-CN').t('action.selectShort'), '框选');
 assert.equal(createI18n('en-US').t('chart.histogramPeak'), 'Peak bucket');
 assert.equal(createI18n('zh-CN').t('chart.histogramPeak'), '最高桶');
 assert.equal(createI18n('en-US').t('chart.channelSamples'), 'channel samples');
