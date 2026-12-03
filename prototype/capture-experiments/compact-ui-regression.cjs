@@ -106,6 +106,8 @@ async function main() {
     check(measured.topbarControls.length>0,`${scope}:topbar-controls-present`,measured.topbarControls);
     check(measured.topbarControls.every(control=>control.x>=0&&control.y>=0&&control.right<=width+1&&control.bottom<=measured.height+1),`${scope}:topbar-control-bounds`,measured.topbarControls);
     check(measured.topbarControls.every(control=>control.hittable),`${scope}:topbar-hit-test`,measured.topbarControls);
+    const selectionLabel=await win.webContents.executeJavaScript(`(()=>{const button=document.getElementById('select');return{text:button.textContent.trim(),fullyVisible:button.scrollWidth<=button.clientWidth};})()`);
+    check(selectionLabel.text===(locale==='en-US'?'Select region':'框选')&&selectionLabel.fullyVisible,`${scope}:selection-button-label`,selectionLabel);
     check(measured.topbarOverlaps.length===0,`${scope}:topbar-overlap`,measured.topbarOverlaps);
     check(measured.sidebarScrollWidth<=measured.sidebarClientWidth+1,`${scope}:sidebar-horizontal-overflow`,measured);
     check(measured.referenceScrollWidth<=measured.referenceClientWidth+1,`${scope}:reference-horizontal-overflow`,measured);
