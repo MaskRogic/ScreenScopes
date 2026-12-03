@@ -1,4 +1,5 @@
-// Disposable technical prototype. State stays in memory.
+// Live capture and frame scheduling state is in memory. Window layout,
+// shortcuts, and the reference recovery marker are persisted separately.
 const { app, BrowserWindow, ipcMain, screen, desktopCapturer, powerMonitor, nativeImage, dialog, globalShortcut, Menu } = require('electron');
 const { spawn, execFileSync } = require('node:child_process');
 const { Worker: NodeWorker } = require('node:worker_threads');
@@ -588,6 +589,7 @@ function handleFrameAckTimeout(id){
   syncProductState({type:'FAIL',error:state.message});notify();
   if(benchmarking){console.error('Benchmark frame ACK timed out');app.exit(1);}
 }
+// Invalidate pending capture/analysis even if the product generation has not changed.
 function cancelActiveFrame(){
   captureEpoch+=1;
   clearFrameAckTimer();
@@ -606,6 +608,8 @@ function scheduleAt(deadline){
   cadenceDeadline=deadline;
   timer=setTimeout(capture,Math.max(0,cadenceDeadline-performance.now()));
 }
+// generation tracks capture-relevant state revisions; captureEpoch tracks cancellation.
+// Check both after async work. frameId is assigned on delivery and matches the ACK.
 async function capture(){
   if(inFlight)return;inFlight=true;
   const token=generation,epoch=captureEpoch,started=performance.now();
@@ -1568,6 +1572,8 @@ function finishBenchmark(ackAt){
   fs.writeFileSync(path.join(reportDirectory,reportName),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));app.exit(report.passed?0:1);
 }
+// Only the matching frameId can release the in-flight slot. The generation then
+// decides whether the result or error still belongs to current product state.
 ipcMain.on('frame-done',async(event,result)=>{
   if(!Object.values(viewWindows).some(window=>window&&!window.isDestroyed()&&window.webContents===event.sender))return;
   const ackAt=performance.now(),sent=activeFrame;

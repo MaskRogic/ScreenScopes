@@ -25,6 +25,8 @@
       background: null,
       backgroundKey: null,
       disposed: false,
+      // Chart primitives use logical coordinates, layout is measured in CSS pixels,
+      // and CSS size times DPR chooses the backing raster. This does not resample input.
       resize(nextLogicalWidth = surface.logicalWidth, nextLogicalHeight = surface.logicalHeight) {
         if (surface.disposed) return false;
         const logicalChanged = nextLogicalWidth !== surface.logicalWidth || nextLogicalHeight !== surface.logicalHeight;

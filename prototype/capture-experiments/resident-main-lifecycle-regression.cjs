@@ -13,6 +13,8 @@ assert.match(mainSource, /const token=generation,epoch=captureEpoch,started=perf
 assert.match(mainSource, /if\(token!==generation\|\|epoch!==captureEpoch\|\|!canRender\(\)\)/);
 assert.match(mainSource, /function cancelActiveFrame\(\)\{\s*captureEpoch\+=1;/);
 
+// Run the actual main-process code in a VM with simulated Electron, worker I/O,
+// and timers. These tests verify control flow, not live desktop capture.
 function loadMain(backendArgs = ['--backend=dxgi']) {
   const eventHandlers = new Map();
   const commandHandlers = new Map();

@@ -604,6 +604,7 @@ function syncCompactReferenceControls(compact){
   }
 }
 function renderFrame(data){
+  // The reference panel previews frames but does not own capture acknowledgements.
   if(referencePanel){
     if(data.error){projectStatus(state,metadata);return;}
     if(data.generation!==state.generation)return;
@@ -612,6 +613,7 @@ function renderFrame(data){
     const drawData=selectedData();if(drawData)drawPreview(drawData);measurement(drawData||data,0);projectStatus(state,metadata);return;
   }
   if(data.error){window.scopes.done({frameId:data.frameId,generation:data.generation,error:data.error});return;}
+  // Skip stale pixels, but ACK the delivered frame so the main process can release it.
   if(data.generation!==state.generation){window.scopes.done({frameId:data.frameId,generation:data.generation,elapsed:performance.now()-frameStarted});return;}
   if(minimizedScope){latest=data;lastFrameAt=Date.now();lastDimensions={width:data.width,height:data.height};window.scopes.done({frameId:data.frameId,generation:data.generation,elapsed:performance.now()-frameStarted});return;}
   const started=performance.now();latest=data;lastFrameAt=Date.now();lastDimensions={width:data.width,height:data.height};
