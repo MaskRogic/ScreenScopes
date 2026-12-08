@@ -2,6 +2,13 @@
 
 本文记录实验版本 `0.1.1-experimental.20261118` 的实现与已知限制，版本号见 [package.json](../package.json)。合成测试、桌面捕获和便携包启动是不同的检查，结果不能互相替代。
 
+## 2026-12-08：公开实验版发布证据
+
+- 发布版本：[`v0.1.1-experimental.20261118`](https://github.com/MaskRogic/ScreenScopes/releases/tag/v0.1.1-experimental.20261118)，标签指向提交 `c30891ac357b3c9e8055974164b2317e45a0d0de`。该候选版固定 Electron `44.12.1`。
+- GitHub Actions [CI run 47978949731](https://github.com/MaskRogic/ScreenScopes/actions/runs/47978949731) 已成功完成；运行的 `head_sha` 与发布标签提交一致。
+- 已匿名下载发布的 Windows x64 ZIP 和 `.sha256` sidecar，并确认 ZIP 的 SHA-256 与 sidecar 相符：[ZIP](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip) · [sidecar](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip.sha256)。开发机从该 ZIP 解压后，两次 `Start-ScreenScopes.cmd --check` 合成启动检查均通过；合成启动检查不等同于真实桌面捕获或实际用户启动。
+- 对这个精确候选版本，尚未验证干净 Windows x64 普通用户环境中的首次启动，也尚未验证真实桌面 DXGI 捕获。因此本次发布仍是实验版，不是稳定版，也不构成通用硬件兼容性保证。
+
 ## 当前实现范围
 
 - 默认 CSS 窗口尺寸：组合面板 640×500、直方图 560×360、矢量图 390×470、波形图 560×360、紧凑面板 640×184。启动规范化这些默认尺寸；用户会话内仍可拖动/缩放并保存位置。独立图表可双击绘图区或标题图标折叠，悬浮图标双击恢复；mini 与展开窗口共享标题图标锚点，不是单击关闭操作。

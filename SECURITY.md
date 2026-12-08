@@ -6,7 +6,7 @@ The project is experimental and has no long-term support release or guaranteed r
 
 ## Reporting a vulnerability
 
-On GitHub, use **Security → Advisories → Report a vulnerability** if private vulnerability reporting is enabled. If that entry is unavailable, open a public issue asking for a private reporting channel without including exploit details, sensitive logs, credentials, or captured pixels. Wait for a private channel before sending those details.
+Private vulnerability reporting is currently enabled for this repository. Use GitHub's [Report a vulnerability form](https://github.com/MaskRogic/ScreenScopes/security/advisories/new) to submit details privately; GitHub sign-in may be required. If the form is unavailable to you, open a public issue asking for a private reporting channel without including exploit details, sensitive logs, credentials, or captured pixels. Wait for a private channel before sending those details.
 
 A useful private report includes the affected version, reproduction conditions, impact, and a minimal generated fixture. Do not attach another person's screen content. Do not use public issues for confidential vulnerability details.
 
@@ -22,7 +22,7 @@ Dependency advisories and license compliance are separate checks. Maintainers sh
 
 ### 报告漏洞
 
-如果 GitHub 仓库已启用私密漏洞报告，请使用 **Security（安全）→ Advisories（安全公告）→ Report a vulnerability（报告漏洞）**。如果找不到这个入口，请开一个公开 Issue，仅请求提供私下报告渠道；不要在其中附上漏洞利用细节、敏感日志、凭据或捕获的屏幕像素。等获得私密渠道后，再提供这些细节。
+目前此仓库已启用私密漏洞报告。请使用 GitHub 的[报告漏洞表单](https://github.com/MaskRogic/ScreenScopes/security/advisories/new)私下提交详情；可能需要先登录 GitHub。如果无法访问该表单，请开一个公开 Issue，仅请求提供私下报告渠道；不要在其中附上漏洞利用细节、敏感日志、凭据或捕获的屏幕像素。等获得私密渠道后，再提供这些细节。
 
 私密报告应包含受影响的版本、复现条件、影响，以及尽可能精简的生成式测试素材。不要附上他人的屏幕内容，也不要通过公开 Issue 提交机密的漏洞细节。
 
