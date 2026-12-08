@@ -37,7 +37,7 @@ try {
   const extractedManifest = JSON.parse(fs.readFileSync(path.join(extracted, 'PORTABLE-MANIFEST.json'), 'utf8'));
   assert.equal(extractedManifest.version, result.version);
   const runtimeVersion = resolveAppVersion({
-    app: { getAppPath: () => path.join(extracted, 'prototype'), getVersion: () => '44.10.1' },
+    app: { getAppPath: () => path.join(extracted, 'prototype'), getVersion: () => '44.12.1' },
     mainDir: path.join(extracted, 'prototype'),
     cwd: extracted,
   });

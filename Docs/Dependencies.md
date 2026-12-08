@@ -14,4 +14,4 @@ Electron and Chromium license texts are included beside the runtime in `runtime/
 
 From a source checkout, follow [BUILDING.md](../BUILDING.md): install the frozen dependencies, download Electron, and compile the native worker. From a portable package, read its root `BUILDING.md` and `SOURCE.md` and extract `SOURCE.zip` into a separate directory to rebuild the matching source. The `runtime/` paths above refer to the portable layout; installed dependency notices in a source checkout are under `node_modules/electron/dist/`.
 
-Direct dependencies are Electron 44.10.1 (MIT plus bundled component licenses) and TypeScript 7.0.2 (Apache-2.0). Full versions and integrity values are pinned in `package.json` and `pnpm-lock.yaml`. Review `pnpm licenses list` and `pnpm audit` whenever the lockfile changes and before release.
+Direct dependencies are Electron 44.12.1 (MIT plus bundled component licenses) and TypeScript 7.0.2 (Apache-2.0). Full versions and integrity values are pinned in `package.json` and `pnpm-lock.yaml`. Review `pnpm licenses list` and `pnpm audit` whenever the lockfile changes and before release.

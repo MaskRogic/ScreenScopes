@@ -75,7 +75,7 @@
     "node": ">=22.13.0"
   },
   "devDependencies": {
-    "electron": "44.10.1",
+    "electron": "44.12.1",
     "typescript": "7.0.2"
   }
 }

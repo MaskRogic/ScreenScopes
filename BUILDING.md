@@ -11,9 +11,9 @@ The supported target is Windows x64 with an SDR desktop. HDR, other operating sy
 - Visual Studio 2022 or newer Build Tools with **Desktop development with C++**, MSVC x64 tools, and a Windows 10/11 SDK.
 - Windows PowerShell 5.1 or newer. Run all commands below from the extracted source root or repository root in a user-writable directory.
 
-The runtime dependencies are Electron 44.10.1 and TypeScript 7.0.2. Their exact transitive versions and integrity values are in `pnpm-lock.yaml`. Initial installation requires access to the package registry and Electron download host.
+The runtime dependencies are Electron 44.12.1 and TypeScript 7.0.2. Their exact transitive versions and integrity values are in `pnpm-lock.yaml`. Initial installation requires access to the package registry and Electron download host.
 
-Frozen installation with pnpm 11.25.0 was checked on Node.js 22.13.0 and Node.js 24. Installing dependencies alone does not verify that a compiler, SDK or usable desktop is present.
+Frozen installation with pnpm 11.25.0 was previously checked on Node.js 22.13.0 and Node.js 24; that check predates the current Electron pin, so repeat it for a release candidate after the package-age policy permits installation. Installing dependencies alone does not verify that a compiler, SDK or usable desktop is present.
 
 ## Install, build, and run
 
@@ -73,9 +73,9 @@ The source and binary must come from the same release state. Public downloads mu
 - Visual Studio 2022 或更新版本的 Build Tools，安装 **使用 C++ 的桌面开发（Desktop development with C++）**、MSVC x64 工具及 Windows 10/11 SDK。
 - Windows PowerShell 5.1 或更高版本。请将源码放在当前用户可写的位置，并在解压后的源码根目录或 Git 仓库根目录运行以下命令。
 
-项目依赖 Electron 44.10.1 和 TypeScript 7.0.2；间接依赖的确切版本及完整性校验值见 `pnpm-lock.yaml`。首次安装需要访问包注册表和 Electron 下载站点。
+项目依赖 Electron 44.12.1 和 TypeScript 7.0.2；间接依赖的确切版本及完整性校验值见 `pnpm-lock.yaml`。首次安装需要访问包注册表和 Electron 下载站点。
 
-使用 pnpm 11.25.0 按锁文件安装依赖，已在 Node.js 22.13.0 和 Node.js 24 上验证。仅安装依赖，并不能确认编译器、SDK 或可用的桌面会话是否就绪。
+此前已在 Node.js 22.13.0 和 Node.js 24 上使用 pnpm 11.25.0 按锁文件安装依赖；该检查早于当前 Electron 固定版本，因此发布候选版本在符合包发布时间策略后还需重新验证。仅安装依赖，并不能确认编译器、SDK 或可用的桌面会话是否就绪。
 
 ### 安装、构建和运行
 
