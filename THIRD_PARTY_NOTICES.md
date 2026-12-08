@@ -1,12 +1,12 @@
 # Third-party notices
 
-This dependency inventory was rechecked against `package.json`, `pnpm-lock.yaml`, and installed package metadata on 2026-11-20. The runtime notice locations were inspected on 2026-11-02. Except for separately licensed third-party material, the project's original code, documentation, and generated reference fixtures are licensed under GNU GPL version 3 or any later version (`GPL-3.0-or-later`); see [LICENSE](LICENSE). This inventory does not replace upstream license texts or relicense third-party components.
+The dependency inventory's installed-metadata review was last completed on 2026-11-20, and runtime notice locations were last inspected on 2026-11-02. Electron is now pinned to 44.12.1 in `package.json` and `pnpm-lock.yaml`; repeat the metadata and full bundled-notice review for the release candidate before publication. Except for separately licensed third-party material, the project's original code, documentation, and generated reference fixtures are licensed under GNU GPL version 3 or any later version (`GPL-3.0-or-later`); see [LICENSE](LICENSE). This inventory does not replace upstream license texts or relicense third-party components.
 
 ## Included in the portable application
 
 | Component | Version | License / notice | Shipped files |
 | --- | --- | --- | --- |
-| Electron runtime | 44.10.1 | MIT | `runtime/LICENSE` |
+| Electron runtime | 44.12.1 | MIT | `runtime/LICENSE` |
 | Chromium and other bundled runtime components | Bundled with Electron | See the upstream component notices | `runtime/LICENSES.chromium.html` |
 
 The portable staging process copies the complete Electron `dist` directory, including these license files. The portable-release regression checks that both runtime files and this notice are present in the generated archive. Do not replace the Chromium notice with this summary.

@@ -93,7 +93,7 @@ function stagePortable(sourceRoot, outputRoot = DEFAULT_OUTPUT) {
     if (fs.existsSync(path.join(resolvedSource, relativePath))) copy(resolvedSource, resolvedOutput, relativePath);
   }
   const electronPackage = JSON.parse(fs.readFileSync(resolveExisting(resolvedSource, 'node_modules/electron/package.json'), 'utf8'));
-  if (electronPackage.version !== '44.10.1') throw new Error(`Electron runtime version must be 44.10.1; found ${electronPackage.version || 'unknown'}`);
+  if (electronPackage.version !== '44.12.1') throw new Error(`Electron runtime version must be 44.12.1; found ${electronPackage.version || 'unknown'}`);
   const electronDist = resolveExisting(resolvedSource, 'node_modules/electron/dist');
   for (const relativePath of ['electron.exe', 'LICENSE', 'LICENSES.chromium.html']) {
     resolveExisting(electronDist, relativePath);

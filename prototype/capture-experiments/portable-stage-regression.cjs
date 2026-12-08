@@ -63,7 +63,7 @@ try {
     fs.writeFileSync(target, 'fixture', 'utf8');
   }
   fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '0.1.0-portable-stage-fixture' }), 'utf8');
-  fs.writeFileSync(path.join(source, 'node_modules/electron/package.json'), JSON.stringify({ version: '44.10.1' }), 'utf8');
+  fs.writeFileSync(path.join(source, 'node_modules/electron/package.json'), JSON.stringify({ version: '44.12.1' }), 'utf8');
   fs.writeFileSync(path.join(source, 'THIRD_PARTY_NOTICES.md'), 'third-party license notes', 'utf8');
   for (const relativePath of ['Docs/Portable-README.md', 'Docs/Dependencies.md']) {
     fs.copyFileSync(path.join(repositoryRoot, relativePath), path.join(source, relativePath));

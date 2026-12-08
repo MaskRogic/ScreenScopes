@@ -8,7 +8,7 @@ const { SAFE_FALLBACK_VERSION, resolveAppVersion } = require('../version-source.
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'screen-scopes-version-'));
 const prototypeDir = path.join(root, 'prototype');
-const appVersion = '44.10.1';
+const appVersion = '44.12.1';
 const manifestVersion = '0.1.0-experimental.portable-fixture';
 const packageVersion = '0.1.0-experimental.development-fixture';
 fs.mkdirSync(prototypeDir, { recursive: true });
