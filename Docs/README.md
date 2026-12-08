@@ -9,7 +9,7 @@
 - [项目首页](../README.md)、[使用指南](Usage.md)与[便携包说明](Portable-README.md)（中英双语）：项目介绍、日常操作、便携启动与故障排查。
 - [源码构建](../BUILDING.md)、[贡献说明](../CONTRIBUTING.md)、[安全报告](../SECURITY.md)（中英双语）。
 - [发布流程](Releasing.md)及[项目许可证](../LICENSE)（仅英文）。
-- [CurrentStatus.md](CurrentStatus.md)（仅中文）：当前实现范围、默认捕获后端和未决风险。
+- [CurrentStatus.md](CurrentStatus.md)（仅中文）：当前实现范围、默认捕获后端、未决风险及带日期的公开实验版发布证据。
 - [ScreenScopesSpecification.md](ScreenScopesSpecification.md)（仅中文）：产品范围与验收基线。
 - [PrototypeStatus.md](PrototypeStatus.md)（仅中文）：原型能力、限制和回归入口。
 - [Dependencies.md](Dependencies.md)（仅英文）：依赖版本、许可位置和便携 staging 说明。
@@ -46,7 +46,7 @@ These documents describe the public source tree's product scope, implementation 
 - [Project overview](../README.md), [Usage guide](Usage.md), and [Portable guide](Portable-README.md) (English and Chinese).
 - [Build from source](../BUILDING.md), [Contributing](../CONTRIBUTING.md), and [Security reporting](../SECURITY.md) (English and Chinese).
 - [Release procedure](Releasing.md) and [Project license](../LICENSE) (English).
-- [Current status](CurrentStatus.md), [Version 1 specification and acceptance criteria](ScreenScopesSpecification.md), and [Prototype status](PrototypeStatus.md) (Chinese): what is implemented, what is required, and what remains unverified.
+- [Current status](CurrentStatus.md), [Version 1 specification and acceptance criteria](ScreenScopesSpecification.md), and [Prototype status](PrototypeStatus.md) (Chinese): what is implemented, dated release evidence, what is required, and what remains unverified.
 - [Dependencies and licenses](Dependencies.md) and [Third-party notices](../THIRD_PARTY_NOTICES.md) (English): pinned versions, portable staging, and upstream license notices.
 
 ### Capture and verification

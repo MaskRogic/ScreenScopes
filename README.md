@@ -6,6 +6,12 @@
 
 当前实验版本以 [package.json](package.json) 的 `version` 为准。默认使用 DXGI 捕获，可组合或拆分图表窗口、切换屏幕与参考图，并保存布局。已验证的窗口、绘图行为及尚未覆盖的硬件场景见[当前状态](Docs/CurrentStatus.md)。
 
+## 下载实验版便携包
+
+[下载 Windows x64 便携 ZIP](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip) · [SHA-256 校验文件](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip.sha256) · [版本页与全部资产](https://github.com/MaskRogic/ScreenScopes/releases/tag/v0.1.1-experimental.20261118)
+
+该版本仍处于实验阶段，不是稳定版。这个精确候选版本尚未在干净的 Windows x64 普通用户环境验证首次启动，也尚未验证真实桌面 DXGI 捕获。只有 Windows x64 便携 ZIP 是可直接运行的应用；GitHub 源码归档不是可运行程序，需按[构建说明](BUILDING.md)构建。检查结果与限制见[当前状态](Docs/CurrentStatus.md)。
+
 ## 启动
 
 从源码运行：按[构建说明](BUILDING.md)安装依赖并编译 DXGI worker，再在仓库目录执行 `pnpm prototype`。分发运行：解压便携目录并启动唯一入口 [Start-ScreenScopes.cmd](Start-ScreenScopes.cmd)，默认使用 DXGI，不需要安装 Node.js 或 pnpm。DXGI 初始化失败不会静默回退。开发脚本 [RunPrototype.cmd](RunPrototype.cmd) 仅用于原型调试。
@@ -43,6 +49,12 @@
 Screen Scopes is a standalone Windows desktop tool for analyzing a selected screen region using a histogram, vectorscope, and waveform. It supports selections spanning multiple displays, movable chart windows, saved layouts, reproducible reference images, and offline regression checks.
 
 This is an experimental version; see [package.json](package.json) for the version number. DXGI is the default capture backend. You can combine or detach chart windows, switch between the live screen and a reference image, and save your layout. See [Current status (Chinese)](Docs/CurrentStatus.md) for verified behavior and hardware scenarios that have not yet been covered.
+
+### Download the experimental portable build
+
+[Download the Windows x64 portable ZIP](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip) · [SHA-256 sidecar](https://github.com/MaskRogic/ScreenScopes/releases/download/v0.1.1-experimental.20261118/ScreenScopes-v0.1.1-experimental.20261118-windows-x64-portable.zip.sha256) · [Release page and all assets](https://github.com/MaskRogic/ScreenScopes/releases/tag/v0.1.1-experimental.20261118)
+
+This candidate remains experimental, not stable. The exact build has not been verified for first startup in a clean Windows x64 standard-user environment or for real desktop capture through DXGI. The portable ZIP is the runnable application; GitHub source archives are source only and must be built using [BUILDING.md](BUILDING.md). See [Current status (Chinese)](Docs/CurrentStatus.md) for evidence and limitations.
 
 ### Getting started
 
